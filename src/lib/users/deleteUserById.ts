@@ -65,7 +65,7 @@ export const deleteUserById = async (id: string) => {
       ),
       // What this user bought stays bought for the others, through its date
       // of buying. Wishes bought before that date was kept get the date they
-      // were made, so they are cleaned up after a party like before.
+      // were made, so they stay bought too.
       prisma.$executeRaw`
         UPDATE "WishlistItem" SET "boughtAt" = "createdAt"
         WHERE "userId" = ${id} AND "boughtAt" IS NULL

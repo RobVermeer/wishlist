@@ -5,6 +5,8 @@ import {
   createGroup,
   createWishlist,
   createItem,
+  createDraw,
+  dateInAmsterdam,
   emailsTo,
   prisma,
   toasts,
@@ -736,4 +738,30 @@ test("the buttons of a wish fit on a small phone", async ({ signIn }) => {
     .getByRole("button", { name: "Toch niet" })
     .boundingBox())!
   expect(button.x + button.width).toBeLessThanOrEqual(card.x + card.width)
+})
+
+test("bought wishes stay on the verlanglijstje after the party", async ({
+  signIn,
+}) => {
+  const owner = await createUser({ firstName: "Olga" })
+  const shopper = await createUser({ firstName: "Sam" })
+  const group = await createGroup(owner, { members: [shopper] })
+  await createDraw(group, [owner, shopper], {
+    date: new Date(dateInAmsterdam(-10)),
+  })
+  const wishlist = await createWishlist(owner, { groups: [group] })
+  const item = await createItem(wishlist, {
+    title: "Sokken",
+    boughtBy: shopper,
+    boughtAt: new Date(dateInAmsterdam(-20)),
+  })
+  const page = await signIn(shopper)
+
+  await page.goto(`/group/${group.id}/${wishlist.id}`)
+
+  await expect(itemCard(page, "Sokken")).toBeVisible()
+  const { removed } = await prisma.wishlistItem.findUniqueOrThrow({
+    where: { id: item.id },
+  })
+  expect(removed).toBe(false)
 })
