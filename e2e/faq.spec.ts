@@ -415,7 +415,7 @@ test("the frequently asked questions name the Wijzig button of a wishlist", asyn
   ).toBeVisible()
 })
 
-test("the frequently asked questions say when bought wishes go", async ({
+test("the frequently asked questions say bought wishes stay until the owner removes them", async ({
   signIn,
 }) => {
   const user = await createUser()
@@ -428,23 +428,18 @@ test("the frequently asked questions say when bought wishes go", async ({
     .click()
   await expect(
     buying.getByText(
-      "Ja, tenzij je verlanglijstje in een groep staat waar lootjes zijn getrokken met een datum. Dan verdwijnen twee dagen na die datum de wensen die al gekocht zijn."
+      "Ja, ook na het feest. Je ziet zelf niet wat er al gekocht is, dus haal na een feest weg wat je hebt gekregen."
     )
   ).toBeVisible()
   await expect(
-    buying.getByText("Wie iets kocht, ziet het nog onder ‘Gekochte cadeaus’.")
-  ).toBeVisible()
-  await expect(
     buying.getByText(
-      "Heb je het verlanglijstje ook met een linkje gedeeld, of volgt iemand het, dan blijven de gekochte wensen staan: ze kunnen ook voor een ander feestje zijn, zoals je verjaardag."
+      "Wie iets kocht, ziet het daarna nog onder ‘Gekochte cadeaus’."
     )
   ).toBeVisible()
 
   const list = page.getByRole("region", { name: "Je verlanglijstje" })
   await list.getByText("Wat is een onbeperkte wens?").click()
-  await expect(
-    list.getByText("Hij verdwijnt ook niet als we na een feest opruimen.")
-  ).toBeVisible()
+  await expect(list).not.toContainText("opruimen")
 })
 
 test("the frequently asked questions say who gets asked for more wishes", async ({
