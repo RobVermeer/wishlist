@@ -72,6 +72,7 @@ test("find answers in the frequently asked questions", async ({ signIn }) => {
     "Ziet iemand wie wie heeft getrokken?",
     "Kan iemand meedoen die nog niet in de groep zit?",
     "Kan ik zorgen dat partners elkaar niet trekken?",
+    "Trek ik niet weer dezelfde als vorige keer?",
     "Kan ik de lootjes opnieuw trekken?",
     "Kan ik in meerdere groepen lootjes trekken?",
   ])
@@ -169,7 +170,7 @@ test("jump to a subject in the frequently asked questions", async ({
     /Algemeen\s*5 vragen/,
     /Je verlanglijstje\s*\d+ vragen/,
     /Delen en groepen\s*\d+ vragen/,
-    /Lootjes trekken\s*8 vragen/,
+    /Lootjes trekken\s*9 vragen/,
     /Cadeaus kopen\s*\d+ vragen/,
     /Je account\s*4 vragen/,
   ])
@@ -484,4 +485,17 @@ test("the frequently asked questions explain who don't draw each other", async (
   await expect(
     page.getByText("Trek je de lootjes opnieuw, dan staan ze er weer.")
   ).toBeVisible()
+})
+
+test("the frequently asked questions explain nobody draws the same person again", async ({
+  page,
+}) => {
+  await page.goto("/vragen")
+
+  await page.getByText("Trek ik niet weer dezelfde als vorige keer?").click()
+
+  await expect(
+    page.getByText("Wie toen Bert trok, trekt hem nu niet.")
+  ).toBeVisible()
+  await expect(page.getByText("Andersom kan wel")).toBeVisible()
 })

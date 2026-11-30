@@ -118,7 +118,9 @@ test("logged out visitors see what Niet Weer Sokken can do", async ({
     page.getByRole("listitem").filter({
       has: page.getByRole("heading", { name: "Lootjes trekken" }),
     })
-  ).toContainText("En je kiest wie elkaar niet trekken, zoals partners.")
+  ).toContainText(
+    "Je kiest wie elkaar niet trekken, zoals partners, en niemand trekt dezelfde als vorige keer."
+  )
 
   await expect(
     page.getByRole("heading", { name: "Voor elke gelegenheid" })

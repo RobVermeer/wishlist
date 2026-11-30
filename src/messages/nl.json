@@ -677,7 +677,7 @@
     "features": {
       "draw": {
         "title": "Lootjes trekken",
-        "text": "Trek lootjes in je groep voor de datum van het feest, met een budget als je wilt. Ook wie nog niet in de groep zit, kan meedoen. En je kiest wie elkaar niet trekken, zoals partners."
+        "text": "Trek lootjes in je groep voor de datum van het feest, met een budget als je wilt. Ook wie nog niet in de groep zit, kan meedoen. Je kiest wie elkaar niet trekken, zoals partners, en niemand trekt dezelfde als vorige keer."
       },
       "phone": {
         "title": "Op je telefoon",
@@ -980,6 +980,10 @@
           {
             "question": "Kan ik zorgen dat partners elkaar niet trekken?",
             "answer": "Ja. Doen er minstens vier mensen mee, dan kies je bij het trekken onder ‘Wie trekken elkaar niet?’ twee deelnemers. Die trekken elkaar niet, de een de ander niet en andersom. Zo kopen partners of huisgenoten voor iemand anders. Trek je de lootjes opnieuw, dan staan ze er weer. Kan zo niet iedereen een lootje trekken, dan zie je dat meteen en haal je er een paar weg."
+          },
+          {
+            "question": "Trek ik niet weer dezelfde als vorige keer?",
+            "answer": "Nee, als het kan. Bij het trekken kijken we naar de laatste loting in de groep waarvan het feest al voorbij is. Wie toen Bert trok, trekt hem nu niet. Andersom kan wel: Bert kan nu jou trekken. Doen er zo weinig mensen mee dat het dan nog maar op één manier kan, dan telt de vorige loting niet mee. Anders weet iedereen wie wie heeft."
           },
           {
             "question": "Kan ik de lootjes opnieuw trekken?",
