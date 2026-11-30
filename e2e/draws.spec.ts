@@ -783,6 +783,94 @@ test("who don't draw each other are two different participants", async ({
   expect(await prisma.draw.count({ where: { groupId: group.id } })).toBe(0)
 })
 
+// Who each address drew in the latest e-mail with their lootje, after the
+// given number of e-mails.
+const latestDrawnBy = async (addresses: string[], count: number) => {
+  const drawn: Record<string, string | undefined> = {}
+
+  for (const address of addresses) {
+    await expect.poll(async () => (await emailsTo(address)).length).toBe(count)
+    drawn[address] = drawnName((await emailsTo(address)).at(-1)!.html)
+  }
+
+  return drawn
+}
+
+test("nobody draws the same person as last time", async ({ signIn }) => {
+  const anna = await createUser({ firstName: "Anna" })
+  const bert = await createUser({ firstName: "Bert" })
+  const carla = await createUser({ firstName: "Carla" })
+  const dirk = await createUser({ firstName: "Dirk" })
+  const group = await createGroup(anna, { members: [bert, carla, dirk] })
+  // Last year Anna drew Bert, Bert drew Carla, Carla Dirk and Dirk Anna.
+  await createDraw(group, [anna, bert, carla, dirk], {
+    date: new Date(dateInAmsterdam(-300)),
+  })
+  const lastTime = {
+    [anna.email!]: "Bert",
+    [bert.email!]: "Carla",
+    [carla.email!]: "Dirk",
+    [dirk.email!]: "Anna",
+  }
+  const addresses = Object.keys(lastTime)
+  const page = await signIn(anna)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText("De lootjes zijn getrokken")
+
+  // Only two of the nine draws avoid last year, so a few draws in a row
+  // only come out right when last year counts.
+  for (let count = 1; count <= 3; count++) {
+    if (count > 1) {
+      if ((await drawSummary(page).getAttribute("aria-expanded")) !== "true") {
+        await drawSummary(page).click()
+      }
+      await page
+        .getByRole("button", { name: "Opnieuw lootjes trekken" })
+        .click()
+      const again = page.getByRole("dialog", {
+        name: "Opnieuw lootjes trekken",
+      })
+      await pickDate(again, "Datum van het feest", dateInAmsterdam(30))
+      await again.getByRole("button", { name: "Trek lootjes" }).click()
+      await expect(again).toBeHidden()
+    }
+
+    const drawn = await latestDrawnBy(addresses, count)
+    for (const address of addresses) {
+      expect(drawn[address]).not.toBe(lastTime[address])
+    }
+  }
+})
+
+test("last time doesn't count when there's no other way to draw", async ({
+  signIn,
+}) => {
+  const anna = await createUser({ firstName: "Anna" })
+  const bert = await createUser({ firstName: "Bert" })
+  const group = await createGroup(anna, { members: [bert] })
+  await createDraw(group, [anna, bert], {
+    date: new Date(dateInAmsterdam(-300)),
+  })
+  const page = await signIn(anna)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+
+  await expect(toasts(page)).toContainText("De lootjes zijn getrokken")
+  expect(await drawnBy([anna.email!, bert.email!])).toEqual({
+    [anna.email!]: "Bert",
+    [bert.email!]: "Anna",
+  })
+})
+
 test("the overview shows your lootjes from all your groups", async ({
   signIn,
 }) => {
