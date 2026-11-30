@@ -149,3 +149,21 @@ test("the privacy policy says what stays when an account is removed", async ({
     "Wensen die je bij anderen hebt afgestreept, blijven afgestreept, zodat niemand ze dubbel koopt."
   )
 })
+
+test("the privacy policy says who sees who don't draw each other", async ({
+  page,
+}) => {
+  await page.goto("/privacy")
+
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "Wat we bewaren" })
+  ).toContainText(
+    "En wie elkaar niet trekken, als de maker van de groep dat kiest."
+  )
+  await expect(
+    page.getByRole("region", { name: "Wie wat ziet" })
+  ).toContainText(
+    "Wie elkaar bij het lootjes trekken niet mogen trekken, ziet alleen de maker van de groep."
+  )
+})
