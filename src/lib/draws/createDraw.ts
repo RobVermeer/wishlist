@@ -10,8 +10,8 @@ import { drawSchema } from "@/lib/schema"
 import { sendDrawLotsEmail } from "@/lib/email"
 import { getErrorMessage } from "@/lib/utils"
 import { getFirstName } from "@/lib/users/getFirstName"
-import { today } from "@/lib/today"
 import { drawLots, maxParticipants } from "./drawLots"
+import { over } from "./over"
 
 export const createDraw = async (groupId: string, data: FormData) => {
   try {
@@ -138,7 +138,7 @@ export const createDraw = async (groupId: string, data: FormData) => {
     // Nobody draws the same person as last time, the latest draw whose party
     // is over. Participants are the same person by account or e-mail address.
     const lastTime = await prisma.draw.findFirst({
-      where: { groupId, date: { lt: new Date(today()) } },
+      where: { groupId, ...over() },
       orderBy: { createdAt: "desc" },
       select: {
         participants: {
