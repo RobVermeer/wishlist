@@ -8,7 +8,9 @@ import { bought } from "./bought"
 
 // Removes what was bought for a party once it's two days over, like the
 // owner removes a wish, so buyers keep it under their bought presents.
-// Unlimited wishes and wishes bought after that day stay. Runs before wishes
+// Unlimited wishes and wishes bought after that day stay. So does everything
+// on a verlanglijstje that is also shared with a link or followed: it may have
+// been bought for another occasion, like a birthday. Runs before wishes
 // are shown or counted, for one verlanglijstje or all of them, and needs no
 // scheduled job. Only wishlists with a party that is two days over are read.
 export async function removeBoughtItemsAfterParty(wishlistId?: string) {
@@ -21,6 +23,8 @@ export async function removeBoughtItemsAfterParty(wishlistId?: string) {
       ...bought,
       wishlist: {
         id: wishlistId,
+        shareToken: null,
+        followers: { none: {} },
         groups: {
           some: {
             removed: false,

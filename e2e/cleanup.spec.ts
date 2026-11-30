@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import {
   test,
   expect,
@@ -17,7 +18,10 @@ const itemCard = (page: Page, title: string) =>
 const daysFromToday = (days: number) => new Date(dateInAmsterdam(days))
 
 // Olga's wishlist in a group per party, with Sam in every group.
-async function setup(parties: (number | null)[]) {
+async function setup(
+  parties: (number | null)[],
+  wishlistOptions: Parameters<typeof createWishlist>[1] = {}
+) {
   const owner = await createUser({ firstName: "Olga" })
   const shopper = await createUser({ firstName: "Sam" })
   const groups = []
@@ -33,7 +37,7 @@ async function setup(parties: (number | null)[]) {
     groups.push(group)
   }
 
-  const wishlist = await createWishlist(owner, { groups })
+  const wishlist = await createWishlist(owner, { ...wishlistOptions, groups })
   const items = {
     bought: await createItem(wishlist, {
       title: "Sokken",
@@ -124,6 +128,35 @@ test("wishes bought after the clean-up stay for the next party", async ({
   await expect(itemCard(page, "Puzzel")).toBeVisible()
   await expect(itemCard(page, "Sokken")).toHaveCount(0)
   expect(await isRemoved(later.id)).toBe(false)
+})
+
+test("a wishlist that is also shared with a link keeps its bought wishes", async ({
+  signIn,
+}) => {
+  const { shopper, groups, wishlist, items } = await setup([-2], {
+    shareToken: `cleanup-${randomUUID()}`,
+  })
+  const page = await signIn(shopper)
+
+  await page.goto(`/group/${groups[0].id}/${wishlist.id}`)
+
+  await expect(itemCard(page, "Sokken")).toBeVisible()
+  expect(await isRemoved(items.bought.id)).toBe(false)
+})
+
+test("a wishlist that someone follows keeps its bought wishes", async ({
+  signIn,
+}) => {
+  const follower = await createUser({ firstName: "Lotte" })
+  const { shopper, groups, wishlist, items } = await setup([-2], {
+    followers: [follower],
+  })
+  const page = await signIn(shopper)
+
+  await page.goto(`/group/${groups[0].id}/${wishlist.id}`)
+
+  await expect(itemCard(page, "Sokken")).toBeVisible()
+  expect(await isRemoved(items.bought.id)).toBe(false)
 })
 
 test("the buyer still sees a cleaned up gift under their bought presents", async ({
