@@ -25,19 +25,10 @@ function canDraw(givers: number[], allowed: number[][], taken: Set<number>) {
   return givers.every(giver => assign(giver, new Set()))
 }
 
-// Returns for each participant the index of the participant they drew, or
-// null when there's no way to draw. Nobody draws themselves, and the two
-// participants of an exclusion don't draw each other.
-export function drawLots(count: number, exclusions: [number, number][] = []) {
-  const indexes = [...Array(count).keys()]
-  const excluded = new Set(
-    exclusions.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`])
-  )
-  const allowed = indexes.map(giver =>
-    indexes.filter(
-      receiver => receiver !== giver && !excluded.has(`${giver} ${receiver}`)
-    )
-  )
+// A random draw in which each giver draws one of the receivers they're
+// allowed, or null when there's none.
+function randomDraw(allowed: number[][]) {
+  const indexes = allowed.map((_, giver) => giver)
   const valid = (receivers: number[]) =>
     receivers.every((receiver, giver) => allowed[giver].includes(receiver))
 
@@ -65,4 +56,51 @@ export function drawLots(count: number, exclusions: [number, number][] = []) {
   }
 
   return receivers
+}
+
+// Whether another draw than the given one is allowed.
+function hasOtherDraw(allowed: number[][], receivers: number[]) {
+  const indexes = allowed.map((_, giver) => giver)
+
+  return receivers.some((receiver, giver) =>
+    canDraw(
+      indexes,
+      allowed.map((receivers, other) =>
+        other === giver ? receivers.filter(r => r !== receiver) : receivers
+      ),
+      new Set()
+    )
+  )
+}
+
+// Returns for each participant the index of the participant they drew, or
+// null when there's no way to draw. Nobody draws themselves, and the two
+// participants of an exclusion don't draw each other. Givers in `avoid` don't
+// draw that receiver again either, unless that leaves one way to draw or
+// none: then everyone could tell who drew whom, or nobody could draw.
+export function drawLots(
+  count: number,
+  exclusions: [number, number][] = [],
+  avoid: [number, number][] = []
+) {
+  const indexes = [...Array(count).keys()]
+  const excluded = new Set(
+    exclusions.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`])
+  )
+  const allowed = indexes.map(giver =>
+    indexes.filter(
+      receiver => receiver !== giver && !excluded.has(`${giver} ${receiver}`)
+    )
+  )
+  const avoided = new Set(
+    avoid.map(([giver, receiver]) => `${giver} ${receiver}`)
+  )
+  const preferred = allowed.map((receivers, giver) =>
+    receivers.filter(receiver => !avoided.has(`${giver} ${receiver}`))
+  )
+  const receivers = avoided.size ? randomDraw(preferred) : null
+
+  if (receivers && hasOtherDraw(preferred, receivers)) return receivers
+
+  return randomDraw(allowed)
 }

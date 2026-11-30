@@ -10,6 +10,7 @@ import { drawSchema } from "@/lib/schema"
 import { sendDrawLotsEmail } from "@/lib/email"
 import { getErrorMessage } from "@/lib/utils"
 import { getFirstName } from "@/lib/users/getFirstName"
+import { today } from "@/lib/today"
 import { drawLots, maxParticipants } from "./drawLots"
 
 export const createDraw = async (groupId: string, data: FormData) => {
@@ -134,7 +135,37 @@ export const createDraw = async (groupId: string, data: FormData) => {
       if (a !== b) pairs.set(`${Math.min(a, b)} ${Math.max(a, b)}`, [a, b])
     }
 
-    const receivers = drawLots(participants.length, [...pairs.values()])
+    // Nobody draws the same person as last time, the latest draw whose party
+    // is over. Participants are the same person by account or e-mail address.
+    const lastTime = await prisma.draw.findFirst({
+      where: { groupId, date: { lt: new Date(today()) } },
+      orderBy: { createdAt: "desc" },
+      select: {
+        participants: {
+          select: {
+            userId: true,
+            email: true,
+            receiver: { select: { userId: true, email: true } },
+          },
+        },
+      },
+    })
+    const indexOfPerson = (person: { userId: string | null; email: string }) =>
+      participants.findIndex(
+        participant =>
+          (person.userId !== null && participant.userId === person.userId) ||
+          participant.email === person.email.toLowerCase()
+      )
+    const avoid = (lastTime?.participants ?? []).flatMap(
+      ({ receiver, ...giver }): [number, number][] => {
+        const a = receiver ? indexOfPerson(giver) : -1
+        const b = receiver ? indexOfPerson(receiver) : -1
+
+        return a === -1 || b === -1 ? [] : [[a, b]]
+      }
+    )
+
+    const receivers = drawLots(participants.length, [...pairs.values()], avoid)
 
     if (!receivers) {
       throw new Error(t("draw.impossible"))
