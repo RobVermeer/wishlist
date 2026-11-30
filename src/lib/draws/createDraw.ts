@@ -45,18 +45,25 @@ export const createDraw = async (groupId: string, data: FormData) => {
             userId: null,
             draw: { groupId, cancelledAt: null },
           },
-          select: { name: true, email: true },
+          select: { id: true, name: true, email: true },
         })
       : []
-    const { members, extra, budget, date } = drawSchema.parse({
+    const exclusionSeconds = data
+      .getAll("exclusionSecond")
+      .map(key => key.toString())
+    const { members, extra, exclusions, budget, date } = drawSchema.parse({
       members: data.getAll("members").map(member => member.toString()),
       extra: [
-        ...previous,
+        ...previous.map(({ name, email }) => ({ name, email })),
         ...data.getAll("extraEmail").map((email, index) => ({
           name: extraNames[index] ?? "",
           email: email.toString().trim(),
         })),
       ],
+      exclusions: data.getAll("exclusionFirst").map((first, index) => ({
+        first: first.toString(),
+        second: exclusionSeconds[index] ?? "",
+      })),
       budget: data.get("budget")?.toString() || undefined,
       date: data.get("date")?.toString() || undefined,
     })
@@ -104,7 +111,35 @@ export const createDraw = async (groupId: string, data: FormData) => {
       throw new Error(t("draw.tooManyParticipants", { max: maxParticipants }))
     }
 
-    const receivers = drawLots(participants.length)
+    // The form names participants by their user id, the id of a participant
+    // of the previous draw or the e-mail address they were added with.
+    const indexOf = new Map<string, number>()
+    participants.forEach(({ email, userId }, index) => {
+      indexOf.set(`email:${email}`, index)
+      if (userId) indexOf.set(`member:${userId}`, index)
+    })
+    for (const { id, email } of previous) {
+      const index = indexOf.get(`email:${email}`)
+      if (index !== undefined) indexOf.set(`previous:${id}`, index)
+    }
+    const pairs = new Map<string, [number, number]>()
+    for (const { first, second } of exclusions) {
+      const a = indexOf.get(first)
+      const b = indexOf.get(second)
+
+      if (a === undefined || b === undefined) {
+        throw new Error(t("draw.exclusionNotTakingPart"))
+      }
+
+      if (a !== b) pairs.set(`${Math.min(a, b)} ${Math.max(a, b)}`, [a, b])
+    }
+
+    const receivers = drawLots(participants.length, [...pairs.values()])
+
+    if (!receivers) {
+      throw new Error(t("draw.impossible"))
+    }
+
     const now = new Date()
 
     const { redraw } = await prisma.$transaction(async tx => {
@@ -120,7 +155,7 @@ export const createDraw = async (groupId: string, data: FormData) => {
           date: new Date(date),
         },
       })
-      const rows = []
+      const rows: { id: string }[] = []
 
       for (const participant of participants) {
         rows.push(
@@ -136,6 +171,14 @@ export const createDraw = async (groupId: string, data: FormData) => {
           data: { receiverId: rows[receivers[index]].id },
         })
       }
+
+      // Kept so drawing lots again starts with the same exclusions.
+      await tx.drawExclusion.createMany({
+        data: [...pairs.values()].map(([a, b]) => ({
+          participantId: rows[a].id,
+          otherId: rows[b].id,
+        })),
+      })
 
       return { redraw: count > 0 }
     })

@@ -187,7 +187,21 @@ model DrawParticipant {
   receiverId String?          @unique
   receiver   DrawParticipant? @relation("DrawnLot", fields: [receiverId], references: [id])
   giver      DrawParticipant? @relation("DrawnLot")
+  excludes   DrawExclusion[]  @relation("Excludes")
+  excludedBy DrawExclusion[]  @relation("ExcludedBy")
 
   @@unique([drawId, email])
   @@index([userId])
+}
+
+// Two participants of a draw who don't draw each other, both ways.
+model DrawExclusion {
+  id            String          @id @default(cuid())
+  participantId String
+  participant   DrawParticipant @relation("Excludes", fields: [participantId], references: [id], onDelete: Cascade)
+  otherId       String
+  other         DrawParticipant @relation("ExcludedBy", fields: [otherId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, otherId])
+  @@index([otherId])
 }

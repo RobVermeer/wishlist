@@ -29,6 +29,7 @@ import { getWishlistName } from "@/lib/wishlists/getWishlistName"
 import { getFirstName } from "@/lib/users/getFirstName"
 import { getLotForUser } from "@/lib/draws/getLotForUser"
 import { getDrawForCreator } from "@/lib/draws/getDrawForCreator"
+import { getExclusionsForCreator } from "@/lib/draws/getExclusionsForCreator"
 import { DrawSummary } from "@/components/DrawSummary"
 import { DrawLot } from "@/components/DrawLot"
 import { DrawLots } from "@/components/DrawLots"
@@ -125,6 +126,7 @@ export default async function GroupPage({ params }: Props) {
   const isCreator = group.createdBy.id === session.user.id
   const lot = await getLotForUser(group.id)
   const draw = isCreator ? await getDrawForCreator(group.id) : null
+  const exclusions = draw ? await getExclusionsForCreator(group.id) : []
   const tDraw = await getTranslations("Draw")
   const [onlyWishlist] = group.wishlist
   const showOnlyWishlist =
@@ -141,6 +143,7 @@ export default async function GroupPage({ params }: Props) {
         .filter(({ status }) => status === "invited")
         .map(({ id, name }) => ({ id, name }))}
       redraw={draw !== null}
+      exclusions={exclusions}
     />
   )
 

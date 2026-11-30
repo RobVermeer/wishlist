@@ -108,6 +108,17 @@ export const drawSchema = z.object({
         .transform(email => email.toLowerCase()),
     })
   ),
+  // Pairs of participants who don't draw each other, as keys of the form:
+  // member:<user id>, previous:<participant id> or email:<e-mail address>
+  exclusions: z
+    .array(
+      z
+        .object({ first: z.string(), second: z.string() })
+        .refine(({ first, second }) => first !== second, {
+          error: "draw.exclusionSame",
+        })
+    )
+    .max(100, { error: "draw.tooManyExclusions" }),
   budget: z.coerce
     .number({ error: "draw.budget" })
     .int({ error: "draw.budget" })

@@ -581,6 +581,208 @@ test("drawing lots again replaces the previous draw", async ({ signIn }) => {
   await expect(lot(page)).toBeVisible()
 })
 
+const exclude = async (
+  dialog: ReturnType<Page["getByRole"]>,
+  first: string,
+  second: string
+) => {
+  const page = dialog.page()
+  await dialog.getByRole("combobox", { name: "Eerste deelnemer" }).click()
+  await page.getByRole("option", { name: first, exact: true }).click()
+  await dialog.getByRole("combobox", { name: "Tweede deelnemer" }).click()
+  await page.getByRole("option", { name: second, exact: true }).click()
+  await dialog.getByRole("button", { name: "Voeg uitzondering toe" }).click()
+}
+
+const exclusions = (dialog: ReturnType<Page["getByRole"]>) =>
+  dialog
+    .getByRole("group", { name: "Wie trekken elkaar niet?" })
+    .getByRole("listitem")
+
+// Who each address drew, from the e-mail with their lootje.
+const drawnBy = async (addresses: string[]) => {
+  const drawn: Record<string, string | undefined> = {}
+
+  for (const address of addresses) {
+    await expect.poll(async () => (await emailsTo(address)).length).toBe(1)
+    const [email] = await emailsTo(address)
+    drawn[address] = drawnName(email.html)
+  }
+
+  return drawn
+}
+
+test("the creator chooses who don't draw each other", async ({ signIn }) => {
+  const owner = await createUser({ firstName: "Anna" })
+  const bert = await createUser({ firstName: "Bert" })
+  const carla = await createUser({ firstName: "Carla" })
+  const group = await createGroup(owner, { members: [bert, carla] })
+  const opa = `opa-${bert.id}@e2e.test`
+  const page = await signIn(owner)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  const block = dialog.getByRole("group", { name: "Wie trekken elkaar niet?" })
+
+  // With three people, anyone who doesn't draw someone leaves no way to draw.
+  await expect(block).toHaveCount(0)
+  await addPerson(dialog, "Opa", opa)
+  await expect(block).toContainText("Bijvoorbeeld partners of huisgenoten.")
+  await expect(
+    dialog.getByRole("button", { name: "Voeg uitzondering toe" })
+  ).toBeDisabled()
+
+  await exclude(dialog, "Anna", "Bert")
+  await exclude(dialog, "Opa", "Anna")
+  await expect(exclusions(dialog)).toHaveText(["Anna en Bert", "Opa en Anna"])
+
+  // Someone who doesn't take part, doesn't need to be left out.
+  await dialog.getByRole("checkbox", { name: "Bert" }).uncheck()
+  await expect(block).toHaveCount(0)
+  await dialog.getByRole("checkbox", { name: "Bert" }).check()
+  await expect(exclusions(dialog)).toHaveText(["Anna en Bert", "Opa en Anna"])
+
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText("De lootjes zijn getrokken")
+
+  // Anna may only draw Carla, so Carla draws Anna and Bert and Opa draw each
+  // other. Without the exclusions this comes out once in nine draws.
+  expect(await drawnBy([owner.email!, bert.email!, carla.email!, opa])).toEqual(
+    {
+      [owner.email!]: "Carla",
+      [carla.email!]: "Anna",
+      [bert.email!]: "Opa",
+      [opa]: "Bert",
+    }
+  )
+})
+
+test("drawing lots again keeps who don't draw each other", async ({
+  signIn,
+}) => {
+  const owner = await createUser({ firstName: "Anna" })
+  const bert = await createUser({ firstName: "Bert" })
+  const carla = await createUser({ firstName: "Carla" })
+  const group = await createGroup(owner, { members: [bert, carla] })
+  const opa = `opa-${bert.id}@e2e.test`
+  const {
+    participants: [anna, bertInDraw, , opaInDraw],
+  } = await createDraw(group, [owner, bert, carla, { name: "Opa", email: opa }])
+  await prisma.drawExclusion.createMany({
+    data: [
+      { participantId: anna.id, otherId: bertInDraw.id },
+      { participantId: opaInDraw.id, otherId: anna.id },
+    ],
+  })
+  const page = await signIn(owner)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Opnieuw lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Opnieuw lootjes trekken" })
+  await expect(exclusions(dialog)).toHaveText(["Anna en Bert", "Opa en Anna"])
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText("De lootjes zijn getrokken")
+
+  expect(await drawnBy([owner.email!, bert.email!, carla.email!, opa])).toEqual(
+    {
+      [owner.email!]: "Carla",
+      [carla.email!]: "Anna",
+      [bert.email!]: "Opa",
+      [opa]: "Bert",
+    }
+  )
+
+  // The next time they're there again too.
+  await page.getByRole("button", { name: "Opnieuw lootjes trekken" }).click()
+  await expect(exclusions(dialog)).toHaveText(["Anna en Bert", "Opa en Anna"])
+  await dialog.getByRole("button", { name: "Haal Anna en Bert weg" }).click()
+  await expect(exclusions(dialog)).toHaveText(["Opa en Anna"])
+})
+
+test("drawing lots says when the exclusions leave no way to draw", async ({
+  signIn,
+}) => {
+  const owner = await createUser({ firstName: "Anna" })
+  const members = [
+    await createUser({ firstName: "Bert" }),
+    await createUser({ firstName: "Carla" }),
+    await createUser({ firstName: "Dirk" }),
+  ]
+  const group = await createGroup(owner, { members })
+  const page = await signIn(owner)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  await exclude(dialog, "Anna", "Bert")
+  await exclude(dialog, "Anna", "Carla")
+  await exclude(dialog, "Dirk", "Anna")
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+
+  await expect(toasts(page)).toContainText(
+    "Zo kan niet iedereen een lootje trekken. Haal een paar mensen weg bij wie elkaar niet trekken."
+  )
+  await expect(dialog).toBeVisible()
+  expect(await prisma.draw.count({ where: { groupId: group.id } })).toBe(0)
+  expect(await emailsTo(owner.email!)).toHaveLength(0)
+
+  await dialog.getByRole("button", { name: "Haal Dirk en Anna weg" }).click()
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText("De lootjes zijn getrokken")
+  expect((await drawnBy([owner.email!]))[owner.email!]).toBe("Dirk")
+})
+
+test("who don't draw each other are two different participants", async ({
+  signIn,
+}) => {
+  const owner = await createUser({ firstName: "Anna" })
+  const members = [
+    await createUser({ firstName: "Bert" }),
+    await createUser({ firstName: "Carla" }),
+    await createUser({ firstName: "Dirk" }),
+  ]
+  const group = await createGroup(owner, { members })
+  const page = await signIn(owner)
+
+  await page.goto(`/group/${group.id}`)
+  await page.getByRole("button", { name: "Lootjes trekken" }).click()
+  const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  await dialog.getByRole("combobox", { name: "Eerste deelnemer" }).click()
+  await page.getByRole("option", { name: "Bert" }).click()
+  await dialog.getByRole("combobox", { name: "Tweede deelnemer" }).click()
+  await expect(page.getByRole("option", { name: "Bert" })).toHaveCount(0)
+  await page.getByRole("option", { name: "Carla" }).click()
+  await dialog.getByRole("button", { name: "Voeg uitzondering toe" }).click()
+  await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
+
+  // The form can't choose someone twice, so send it anyway.
+  const second = dialog.locator('input[name="exclusionSecond"]')
+  const bertKey = await dialog
+    .locator('input[name="exclusionFirst"]')
+    .inputValue()
+  await second.evaluate((input: HTMLInputElement, key) => {
+    input.value = key
+  }, bertKey)
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText(
+    "Kies twee verschillende deelnemers die elkaar niet trekken."
+  )
+
+  // Nor someone who doesn't take part.
+  await second.evaluate((input: HTMLInputElement) => {
+    input.value = "member:someone-else"
+  })
+  await dialog.getByRole("button", { name: "Trek lootjes" }).click()
+  await expect(toasts(page)).toContainText(
+    "Wie elkaar niet trekken, moeten allebei meedoen aan de loting."
+  )
+  expect(await prisma.draw.count({ where: { groupId: group.id } })).toBe(0)
+})
+
 test("the overview shows your lootjes from all your groups", async ({
   signIn,
 }) => {
