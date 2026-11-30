@@ -36,6 +36,8 @@ interface Props {
   redraw?: boolean
   // Who don't draw each other in the previous draw
   exclusions?: Exclusion[]
+  // Whether there's a draw whose party is over, whose pairs drawing avoids
+  hasLastDraw?: boolean
 }
 
 interface Exclusion {
@@ -53,6 +55,7 @@ export const DrawLots = ({
   previous = [],
   redraw = false,
   exclusions: previousExclusions = [],
+  hasLastDraw = false,
 }: Props) => {
   const t = useTranslations("Draw.form")
   const tDraw = useTranslations("Draw")
@@ -302,6 +305,11 @@ export const DrawLots = ({
               <p className="text-sm text-muted-foreground">
                 {t("exclusions.text")}
               </p>
+              {hasLastDraw && (
+                <p className="text-sm text-muted-foreground">
+                  {t("exclusions.lastTime")}
+                </p>
+              )}
               {shownExclusions.length > 0 && (
                 <ul className="grid gap-1">
                   {shownExclusions.map(exclusion => {

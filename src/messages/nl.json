@@ -1262,6 +1262,7 @@
       "exclusions": {
         "title": "Wie trekken elkaar niet?",
         "text": "Bijvoorbeeld partners of huisgenoten. Kies er twee, dan trekt de een de ander niet en andersom.",
+        "lastTime": "Niemand trekt dezelfde als vorige keer, dat hoef je hier niet te kiezen.",
         "first": "Eerste deelnemer",
         "second": "Tweede deelnemer",
         "placeholder": "Kies iemand",

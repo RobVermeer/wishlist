@@ -629,6 +629,8 @@ test("the creator chooses who don't draw each other", async ({ signIn }) => {
   await expect(block).toHaveCount(0)
   await addPerson(dialog, "Opa", opa)
   await expect(block).toContainText("Bijvoorbeeld partners of huisgenoten.")
+  // Without an earlier draw there's no last time to avoid.
+  await expect(block).not.toContainText("Niemand trekt dezelfde")
   await expect(
     dialog.getByRole("button", { name: "Voeg uitzondering toe" })
   ).toBeDisabled()
@@ -818,6 +820,11 @@ test("nobody draws the same person as last time", async ({ signIn }) => {
   await page.goto(`/group/${group.id}`)
   await page.getByRole("button", { name: "Lootjes trekken" }).click()
   const dialog = page.getByRole("dialog", { name: "Lootjes trekken" })
+  await expect(
+    dialog.getByRole("group", { name: "Wie trekken elkaar niet?" })
+  ).toContainText(
+    "Niemand trekt dezelfde als vorige keer, dat hoef je hier niet te kiezen."
+  )
   await pickDate(dialog, "Datum van het feest", dateInAmsterdam(30))
   await dialog.getByRole("button", { name: "Trek lootjes" }).click()
   await expect(toasts(page)).toContainText("De lootjes zijn getrokken")

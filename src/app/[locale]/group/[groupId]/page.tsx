@@ -30,6 +30,7 @@ import { getFirstName } from "@/lib/users/getFirstName"
 import { getLotForUser } from "@/lib/draws/getLotForUser"
 import { getDrawForCreator } from "@/lib/draws/getDrawForCreator"
 import { getExclusionsForCreator } from "@/lib/draws/getExclusionsForCreator"
+import { hasLastDrawForCreator } from "@/lib/draws/hasLastDrawForCreator"
 import { DrawSummary } from "@/components/DrawSummary"
 import { DrawLot } from "@/components/DrawLot"
 import { DrawLots } from "@/components/DrawLots"
@@ -127,6 +128,7 @@ export default async function GroupPage({ params }: Props) {
   const lot = await getLotForUser(group.id)
   const draw = isCreator ? await getDrawForCreator(group.id) : null
   const exclusions = draw ? await getExclusionsForCreator(group.id) : []
+  const hasLastDraw = isCreator && (await hasLastDrawForCreator(group.id))
   const tDraw = await getTranslations("Draw")
   const [onlyWishlist] = group.wishlist
   const showOnlyWishlist =
@@ -144,6 +146,7 @@ export default async function GroupPage({ params }: Props) {
         .map(({ id, name }) => ({ id, name }))}
       redraw={draw !== null}
       exclusions={exclusions}
+      hasLastDraw={hasLastDraw}
     />
   )
 
