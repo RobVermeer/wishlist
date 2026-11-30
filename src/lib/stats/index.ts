@@ -3,7 +3,6 @@ import "server-only"
 import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/getSession"
 import { getTranslations } from "next-intl/server"
-import { removeBoughtItemsAfterParty } from "@/lib/wishlistItems/removeBoughtItemsAfterParty"
 import { bought } from "@/lib/wishlistItems/bought"
 
 export const getStats = async () => {
@@ -17,8 +16,6 @@ export const getStats = async () => {
   if (!session.user.isAdmin) {
     throw new Error(t("noAccess"))
   }
-
-  await removeBoughtItemsAfterParty()
 
   const yearAgo = new Date()
   yearAgo.setFullYear(yearAgo.getFullYear() - 1)
