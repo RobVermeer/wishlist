@@ -34,7 +34,13 @@ export async function createUser({
   firstName = "Tester",
   name,
   isAdmin = false,
-}: { firstName?: string | null; name?: string; isAdmin?: boolean } = {}) {
+  createdAt = new Date(),
+}: {
+  firstName?: string | null
+  name?: string
+  isAdmin?: boolean
+  createdAt?: Date
+} = {}) {
   const id = uniqueId()
   const user = await prisma.user.create({
     data: {
@@ -42,6 +48,7 @@ export async function createUser({
       firstName,
       email: `user-${id}@e2e.test`,
       isAdmin,
+      createdAt,
     },
   })
 
