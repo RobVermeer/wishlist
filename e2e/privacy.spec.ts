@@ -37,7 +37,7 @@ test("visitors can read the privacy policy from the landing page", async ({
       .getByRole("listitem")
       .last()
   ).toHaveText(
-    /^De beheerders van Niet Weer Sokken zien .* de groepen en de verlanglijstjes, .* afgestreepte wensen .* die niet volgens de huisregels zijn\. Wie iets heeft gekocht, zien ze niet\.$/
+    /^De beheerders van Niet Weer Sokken zien .* de groepen en de verlanglijstjes, .* afgestreepte wensen .* die niet volgens de huisregels zijn\. Ze zien ook welke wensen iemand heeft afgestreept, voor wie en wanneer\.$/
   )
 
   await expect(
@@ -73,7 +73,7 @@ test("the privacy policy says who sees the name of a group", async ({
 }) => {
   await page.goto("/privacy")
 
-  await expect(page.getByText("Bijgewerkt op 3 november 2026.")).toBeVisible()
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
   await expect(
     page.getByRole("region", { name: "Wie wat ziet" }).getByRole("listitem")
   ).toContainText([
@@ -86,7 +86,7 @@ test("the privacy policy says who sees what makes you happy", async ({
 }) => {
   await page.goto("/privacy")
 
-  await expect(page.getByText("Bijgewerkt op 3 november 2026.")).toBeVisible()
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
   await expect(
     page.getByRole("region", { name: "Wat we bewaren" })
   ).toContainText(
@@ -109,7 +109,7 @@ test("the privacy policy says bought wishes go after a party", async ({
 }) => {
   await page.goto("/privacy")
 
-  await expect(page.getByText("Bijgewerkt op 3 november 2026.")).toBeVisible()
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
   await expect(
     page.getByRole("region", { name: "Hoe lang we het bewaren" })
   ).toContainText(
@@ -122,7 +122,7 @@ test("the privacy policy says who gets asked for more wishes", async ({
 }) => {
   await page.goto("/privacy")
 
-  await expect(page.getByText("Bijgewerkt op 3 november 2026.")).toBeVisible()
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
   await expect(
     page.getByRole("region", { name: "Wat we bewaren" })
   ).toContainText(
@@ -138,7 +138,7 @@ test("the privacy policy says what stays when an account is removed", async ({
 }) => {
   await page.goto("/privacy")
 
-  await expect(page.getByText("Bijgewerkt op 3 november 2026.")).toBeVisible()
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
   const section = page.getByRole("region", {
     name: "Je gegevens inzien, wijzigen of verwijderen",
   })
