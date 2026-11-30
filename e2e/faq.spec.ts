@@ -434,6 +434,11 @@ test("the frequently asked questions say when bought wishes go", async ({
   await expect(
     buying.getByText("Wie iets kocht, ziet het nog onder ‘Gekochte cadeaus’.")
   ).toBeVisible()
+  await expect(
+    buying.getByText(
+      "Heb je het verlanglijstje ook met een linkje gedeeld, of volgt iemand het, dan blijven de gekochte wensen staan: ze kunnen ook voor een ander feestje zijn, zoals je verjaardag."
+    )
+  ).toBeVisible()
 
   const list = page.getByRole("region", { name: "Je verlanglijstje" })
   await list.getByText("Wat is een onbeperkte wens?").click()
