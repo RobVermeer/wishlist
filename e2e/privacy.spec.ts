@@ -167,3 +167,14 @@ test("the privacy policy says who sees who don't draw each other", async ({
     "Wie elkaar bij het lootjes trekken niet mogen trekken, ziet alleen de maker van de groep."
   )
 })
+
+test("the privacy policy says when you signed up is kept", async ({ page }) => {
+  await page.goto("/privacy")
+
+  await expect(page.getByText("Bijgewerkt op 30 november 2026.")).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "Wat we bewaren" })
+  ).toContainText(
+    "Wanneer je je hebt aangemeld en wanneer je Niet Weer Sokken voor het laatst hebt gebruikt."
+  )
+})
