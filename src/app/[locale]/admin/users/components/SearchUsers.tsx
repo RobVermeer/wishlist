@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { getTranslations } from "next-intl/server"
+import { UserSort } from "@/lib/users/userSorts"
 
 interface Props {
   search: string
+  sort: UserSort
 }
 
-export const SearchUsers = async ({ search }: Props) => {
+export const SearchUsers = async ({ search, sort }: Props) => {
   const t = await getTranslations("Admin")
 
   return (
-    <Form action="/admin/users" className="mb-4 grid gap-2">
+    <Form action="/admin/users" className="grid flex-1 gap-2">
       <Label htmlFor="search-users">{t("users.search")}</Label>
       <div className="flex gap-2">
         <Input
@@ -25,6 +27,7 @@ export const SearchUsers = async ({ search }: Props) => {
           {t("users.searchButton")}
         </Button>
       </div>
+      {sort !== "naam" && <input type="hidden" name="sortering" value={sort} />}
     </Form>
   )
 }

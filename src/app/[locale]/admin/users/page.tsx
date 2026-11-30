@@ -6,6 +6,8 @@ import { getUsers } from "@/lib/users/getUsers"
 import { RemoveUser } from "./components/RemoveUser"
 import { ToggleAdmin } from "./components/ToggleAdmin"
 import { SearchUsers } from "./components/SearchUsers"
+import { SortUsers } from "./components/SortUsers"
+import { parseUserSort } from "@/lib/users/userSorts"
 import { EmptyState } from "@/components/EmptyState"
 import { Pagination } from "@/components/Pagination"
 import { Button } from "@/components/ui/button"
@@ -27,6 +29,7 @@ interface Props {
   searchParams: Promise<{
     zoek?: string | string[]
     pagina?: string | string[]
+    sortering?: string | string[]
   }>
 }
 
@@ -35,18 +38,23 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   if (!session) redirect("/login")
 
-  const { zoek, pagina } = await searchParams
+  const { zoek, pagina, sortering } = await searchParams
   const search = (typeof zoek === "string" ? zoek : "").trim()
+  const sort = parseUserSort(sortering)
   const { users, page, pageCount } = await getUsers(
     search,
-    Number.parseInt(typeof pagina === "string" ? pagina : "", 10) || 1
+    Number.parseInt(typeof pagina === "string" ? pagina : "", 10) || 1,
+    sort
   )
   const { isSuperAdmin } = session.user
   const t = await getTranslations("Admin")
 
   return (
     <>
-      <SearchUsers search={search} />
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end">
+        <SearchUsers search={search} sort={sort} />
+        <SortUsers search={search} sort={sort} />
+      </div>
 
       {users.length === 0 && (
         <EmptyState title={t("users.noResults")}>
@@ -94,7 +102,10 @@ export default async function AdminUsersPage({ searchParams }: Props) {
         path="/admin/users"
         page={page}
         pageCount={pageCount}
-        params={search ? { zoek: search } : {}}
+        params={{
+          ...(search && { zoek: search }),
+          ...(sort !== "naam" && { sortering: sort }),
+        }}
       />
     </>
   )

@@ -120,6 +120,65 @@ test("the admin user list is alphabetical, with nameless users last", async ({
   ])
 })
 
+test("admin can sort users on who signed up most recently", async ({
+  signIn,
+}) => {
+  const admin = await createAdmin()
+  const token = randomUUID().slice(0, 8)
+  for (const [name, createdAt] of [
+    ["Anna", new Date(2024, 0, 1)],
+    ["Bram", new Date(2026, 5, 1)],
+    ["Cas", new Date(2025, 2, 1)],
+  ] as const) {
+    await createUser({ name: `${name} ${token}`, createdAt })
+  }
+  // Users without a date go last.
+  await prisma.user.create({
+    data: { name: `Daan ${token}`, email: `${token}-daan@e2e.test` },
+  })
+  const page = await signIn(admin)
+  const cards = page.locator("div.rounded-2xl")
+
+  await page.goto(`/admin/users?zoek=${token}`)
+  await expect(page.getByLabel("Sorteer op")).toHaveText("Naam")
+  await expect(cards).toContainText([
+    `Anna ${token}`,
+    `Bram ${token}`,
+    `Cas ${token}`,
+    `Daan ${token}`,
+  ])
+
+  await page.getByLabel("Sorteer op").click()
+  await page.getByRole("option", { name: "Nieuwste eerst" }).click()
+
+  await expect(page).toHaveURL(`/admin/users?zoek=${token}&sortering=nieuwste`)
+  await expect(cards).toContainText([
+    `Bram ${token}`,
+    `Cas ${token}`,
+    `Anna ${token}`,
+    `Daan ${token}`,
+  ])
+
+  // Searching again keeps the order.
+  await page.getByLabel("Zoek op naam of e-mailadres").fill(`Bram ${token}`)
+  await page.getByRole("button", { name: "Zoek" }).click()
+  await expect(page).toHaveURL(/sortering=nieuwste/)
+  await expect(cards).toHaveCount(1)
+  await expect(page.getByLabel("Sorteer op")).toHaveText("Nieuwste eerst")
+
+  // So do the pages, and there are always more than enough users for those.
+  await page.goto("/admin/users?sortering=nieuwste")
+  await page
+    .getByRole("navigation", { name: "Pagina's" })
+    .getByRole("link", { name: "Volgende" })
+    .click()
+  await expect(page).toHaveURL("/admin/users?sortering=nieuwste&pagina=2")
+
+  await page.getByLabel("Sorteer op").click()
+  await page.getByRole("option", { name: "Naam" }).click()
+  await expect(page).toHaveURL("/admin/users")
+})
+
 test("the admin user list is split into pages", async ({ signIn }) => {
   const admin = await createAdmin()
   const token = randomUUID().slice(0, 8)

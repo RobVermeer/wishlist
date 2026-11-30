@@ -589,6 +589,11 @@
       "superAdmin": "Superadmin",
       "search": "Zoek op naam of e-mailadres",
       "searchButton": "Zoek",
+      "sort": "Sorteer op",
+      "sorts": {
+        "naam": "Naam",
+        "nieuwste": "Nieuwste eerst"
+      },
       "noResults": "Niemand gevonden",
       "noResultsText": "Er is niemand met ‘{search}’ in de naam of het e-mailadres.",
       "makeAdmin": "Maak admin",
