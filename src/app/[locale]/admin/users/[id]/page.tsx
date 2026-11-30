@@ -4,6 +4,7 @@ import { List } from "@/components/List"
 import { BackLink } from "@/components/BackLink"
 import { ListTitle } from "@/components/ListTitle"
 import { getUserForAdmin } from "@/lib/users/getUserForAdmin"
+import { getBoughtWishlistItemsForAdmin } from "@/lib/wishlistItems/getBoughtWishlistItemsForAdmin"
 import { getWishlistName } from "@/lib/wishlists/getWishlistName"
 import { RemoveItem } from "./components/RemoveItem"
 import { RemoveWishlist } from "./components/RemoveWishlist"
@@ -38,6 +39,8 @@ export default async function AdminUserPage({ params }: Props) {
   if (!user) {
     notFound()
   }
+
+  const boughtItems = await getBoughtWishlistItemsForAdmin(id)
 
   return (
     <List>
@@ -88,6 +91,40 @@ export default async function AdminUserPage({ params }: Props) {
           </section>
         )
       })}
+
+      <section aria-labelledby="bought" className="grid gap-2 mt-4">
+        <h3 id="bought" className="text-xl font-semibold">
+          {t("user.boughtTitle")}
+        </h3>
+
+        {boughtItems.length === 0 && (
+          <p className="text-muted-foreground">{t("user.noBoughtItems")}</p>
+        )}
+
+        {boughtItems.map(item => {
+          const name = getWishlistName(item.wishlist)
+
+          return (
+            <Card key={item.id}>
+              <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                {item.title}{" "}
+                <small className="block shrink-0 text-muted-foreground">
+                  {item.boughtAt
+                    ? t("user.boughtForOn", { name, date: item.boughtAt })
+                    : t("user.boughtFor", { name })}
+                </small>
+              </div>
+              {(item.wishlist.removed || item.removed) && (
+                <small className="block text-muted-foreground">
+                  {item.wishlist.removed
+                    ? t("user.removedWishlist")
+                    : t("user.removedItem")}
+                </small>
+              )}
+            </Card>
+          )
+        })}
+      </section>
     </List>
   )
 }

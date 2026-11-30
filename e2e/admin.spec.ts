@@ -484,6 +484,55 @@ test("admin can remove bought wishes from someone's wishlist", async ({
   )
 })
 
+test("admin sees which cadeaus someone bought and for whom", async ({
+  signIn,
+}) => {
+  const admin = await createAdmin()
+  const buyer = await createUser({ firstName: "Kleinzoon" })
+  const oma = await createUser({ firstName: "Oma" })
+  const opa = await createUser({ firstName: "Opa" })
+  const omasList = await createWishlist(oma, { followers: [buyer] })
+  const opasList = await createWishlist(opa, {
+    title: "Opa's verjaardag",
+    followers: [buyer],
+  })
+  await createItem(omasList, {
+    title: "Breipennen",
+    boughtBy: buyer,
+    boughtAt: new Date(2026, 11, 5),
+  })
+  const puzzle = await createItem(opasList, {
+    title: "Puzzelboek",
+    boughtBy: buyer,
+    boughtAt: new Date(2026, 9, 12),
+  })
+  await prisma.wishlistItem.update({
+    where: { id: puzzle.id },
+    data: { removed: true },
+  })
+  await createItem(opasList, { title: "Pantoffels" })
+  const page = await signIn(admin)
+
+  await page.goto(`/admin/users/${buyer.id}`)
+  const bought = page.getByRole("region", { name: "Gekochte cadeaus" })
+  await expect(bought.locator("div.rounded-2xl")).toHaveCount(2)
+  await expect(card(page, "Breipennen")).toContainText(
+    "Voor Oma · 5 december 2026"
+  )
+  await expect(card(page, "Puzzelboek")).toContainText(
+    "Voor Opa's verjaardag · 12 oktober 2026"
+  )
+  await expect(card(page, "Puzzelboek")).toContainText(
+    "Deze wens is verwijderd."
+  )
+  await expect(bought).not.toContainText("Pantoffels")
+
+  await page.goto(`/admin/users/${oma.id}`)
+  await expect(
+    page.getByRole("region", { name: "Gekochte cadeaus" })
+  ).toContainText("Deze gebruiker heeft nog niets afgestreept.")
+})
+
 test("admin can remove wishes and verlanglijstjes that break the huisregels", async ({
   signIn,
 }) => {
