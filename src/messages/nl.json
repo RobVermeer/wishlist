@@ -677,7 +677,7 @@
     "features": {
       "draw": {
         "title": "Lootjes trekken",
-        "text": "Trek lootjes in je groep voor de datum van het feest, met een budget als je wilt. Ook wie nog niet in de groep zit, kan meedoen."
+        "text": "Trek lootjes in je groep voor de datum van het feest, met een budget als je wilt. Ook wie nog niet in de groep zit, kan meedoen. En je kiest wie elkaar niet trekken, zoals partners."
       },
       "phone": {
         "title": "Op je telefoon",
@@ -976,6 +976,10 @@
           {
             "question": "Kan iemand meedoen die nog niet in de groep zit?",
             "answer": "Ja. Vul bij het trekken een naam en e-mailadres in. Diegene krijgt het lootje per e-mail, met een uitnodiging voor de groep. Wordt diegene lid met hetzelfde e-mailadres, dan staat het lootje ook in de groep. Wie de lootjes heeft getrokken, ziet wie zich nog niet heeft aangemeld en kan de e-mail één keer per dag opnieuw sturen."
+          },
+          {
+            "question": "Kan ik zorgen dat partners elkaar niet trekken?",
+            "answer": "Ja. Doen er minstens vier mensen mee, dan kies je bij het trekken onder ‘Wie trekken elkaar niet?’ twee deelnemers. Die trekken elkaar niet, de een de ander niet en andersom. Zo kopen partners of huisgenoten voor iemand anders. Trek je de lootjes opnieuw, dan staan ze er weer. Kan zo niet iedereen een lootje trekken, dan zie je dat meteen en haal je er een paar weg."
           },
           {
             "question": "Kan ik de lootjes opnieuw trekken?",

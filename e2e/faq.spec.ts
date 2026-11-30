@@ -71,6 +71,7 @@ test("find answers in the frequently asked questions", async ({ signIn }) => {
     "Hoelang zie ik mijn lootje?",
     "Ziet iemand wie wie heeft getrokken?",
     "Kan iemand meedoen die nog niet in de groep zit?",
+    "Kan ik zorgen dat partners elkaar niet trekken?",
     "Kan ik de lootjes opnieuw trekken?",
     "Kan ik in meerdere groepen lootjes trekken?",
   ])
@@ -168,7 +169,7 @@ test("jump to a subject in the frequently asked questions", async ({
     /Algemeen\s*5 vragen/,
     /Je verlanglijstje\s*\d+ vragen/,
     /Delen en groepen\s*\d+ vragen/,
-    /Lootjes trekken\s*7 vragen/,
+    /Lootjes trekken\s*8 vragen/,
     /Cadeaus kopen\s*\d+ vragen/,
     /Je account\s*4 vragen/,
   ])
@@ -465,5 +466,22 @@ test("the frequently asked questions say what happens to your groups when you re
     page.getByText(
       "Groepen die je hebt gemaakt gaan naar een ander lid, of verdwijnen als er niemand anders in zit."
     )
+  ).toBeVisible()
+})
+
+test("the frequently asked questions explain who don't draw each other", async ({
+  page,
+}) => {
+  await page.goto("/vragen")
+
+  await page
+    .getByText("Kan ik zorgen dat partners elkaar niet trekken?")
+    .click()
+
+  await expect(
+    page.getByText("Die trekken elkaar niet, de een de ander niet en andersom.")
+  ).toBeVisible()
+  await expect(
+    page.getByText("Trek je de lootjes opnieuw, dan staan ze er weer.")
   ).toBeVisible()
 })
