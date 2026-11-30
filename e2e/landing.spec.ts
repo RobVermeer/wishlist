@@ -101,8 +101,8 @@ test("logged out visitors see what Niet Weer Sokken can do", async ({
     page.getByRole("listitem").filter({
       has: page.getByRole("heading", { name: "Onbeperkte wensen" }),
     })
-  ).toContainText(
-    "Ook als we na een feest met lootjes de gekochte wensen opruimen."
+  ).toHaveText(
+    /Boeken of een cadeaubon\? Zulke wensen blijven open, hoe vaak ze ook gekocht worden\.$/
   )
   await expect(
     page.getByRole("heading", { name: "Deel met wie je wilt" })
