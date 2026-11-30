@@ -26,6 +26,9 @@ test("visitors can read the huisregels from the footer", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: "Wat de beheerders doen" })
   ).toContainText("Een verlanglijstje weghalen.")
+  await expect(
+    page.getByRole("region", { name: "Wat de beheerders doen" })
+  ).not.toContainText("Wie iets heeft gekocht, zien de beheerders niet.")
 
   await page
     .getByRole("link", { name: "Log in om ons een bericht te sturen" })
