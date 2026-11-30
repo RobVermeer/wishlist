@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/getSession"
 import { cache } from "react"
 
-// Leaves out who bought a wish, so the surprise stays safe for admins too.
+// Leaves out who bought the wishes on these verlanglijstjes. What the user
+// bought for others comes from getBoughtWishlistItemsForAdmin.
 export const getUserForAdmin = cache(async (id: string) => {
   const session = await getSession()
 

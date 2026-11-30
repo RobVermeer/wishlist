@@ -594,10 +594,16 @@
       "removeText": "{name} verdwijnt, met alle verlanglijstjes. Groepen met andere leden gaan naar een van hen, de rest verdwijnt ook. Dit kun je niet ongedaan maken."
     },
     "user": {
-      "text": "Haal weg wat niet volgens de huisregels is. Afgestreepte wensen kun je ook weghalen als een verlanglijstje niet wordt opgeruimd. Wie iets heeft gekocht, zie je hier niet.",
+      "text": "Haal weg wat niet volgens de huisregels is. Afgestreepte wensen kun je ook weghalen als een verlanglijstje niet wordt opgeruimd. Onderaan zie je wat deze gebruiker voor anderen heeft gekocht.",
       "noWishlists": "Deze gebruiker heeft geen verlanglijstjes.",
       "noItems": "Er staan geen wensen op dit verlanglijstje.",
       "bought": "Afgestreept",
+      "boughtTitle": "Gekochte cadeaus",
+      "noBoughtItems": "Deze gebruiker heeft nog niets afgestreept.",
+      "boughtFor": "Voor {name}",
+      "boughtForOn": "Voor {name} · {date, date, long}",
+      "removedItem": "Deze wens is verwijderd.",
+      "removedWishlist": "Dit verlanglijstje is verwijderd.",
       "removeBoughtItem": "‘{title}’ verdwijnt van het verlanglijstje. Wie de wens heeft gekocht, ziet hem nog bij Gekochte cadeaus.",
       "removeItem": "‘{title}’ verdwijnt van het verlanglijstje. Doe dit alleen als de wens niet volgens de huisregels is.",
       "removeWishlist": "Verwijder verlanglijstje",
