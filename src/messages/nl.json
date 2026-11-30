@@ -393,7 +393,9 @@
       "tooManyParticipants": "Er kunnen maximaal {max} mensen meedoen aan de loting.",
       "duplicateEmail": "Iedereen in de loting heeft een eigen e-mailadres nodig.",
       "participantNotFound": "Deelnemer niet gevonden.",
-      "alreadySent": "Je kunt de e-mail één keer per dag opnieuw sturen."
+      "alreadySent": "Je kunt de e-mail één keer per dag opnieuw sturen.",
+      "exclusionNotTakingPart": "Wie elkaar niet trekken, moeten allebei meedoen aan de loting.",
+      "impossible": "Zo kan niet iedereen een lootje trekken. Haal een paar mensen weg bij wie elkaar niet trekken."
     },
     "contact": {
       "failed": "Je bericht kon niet worden verstuurd. Probeer het later nog eens."
@@ -454,7 +456,9 @@
       "budgetTooHigh": "Het budget mag maximaal {max, number} euro zijn.",
       "dateRequired": "Kies de datum van het feest.",
       "date": "Kies een geldige datum.",
-      "datePast": "Kies een datum vanaf vandaag."
+      "datePast": "Kies een datum vanaf vandaag.",
+      "exclusionSame": "Kies twee verschillende deelnemers die elkaar niet trekken.",
+      "tooManyExclusions": "Kies maximaal {max} keer wie elkaar niet trekken."
     }
   },
   "EmailReminder": {
@@ -1245,6 +1249,16 @@
         "emailPlaceholder": "opa@voorbeeld.nl",
         "add": "Voeg toe",
         "remove": "Haal {name} weg"
+      },
+      "exclusions": {
+        "title": "Wie trekken elkaar niet?",
+        "text": "Bijvoorbeeld partners of huisgenoten. Kies er twee, dan trekt de een de ander niet en andersom.",
+        "first": "Eerste deelnemer",
+        "second": "Tweede deelnemer",
+        "placeholder": "Kies iemand",
+        "add": "Voeg uitzondering toe",
+        "pair": "{first} en {second}",
+        "remove": "Haal {first} en {second} weg"
       },
       "budget": "Budget in euro <small>(optioneel)</small>",
       "date": "Datum van het feest",
