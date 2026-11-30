@@ -114,6 +114,11 @@ test("logged out visitors see what Niet Weer Sokken can do", async ({
   ).toContainText(
     "Trek lootjes in je groep voor de datum van het feest, met een budget als je wilt."
   )
+  await expect(
+    page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: "Lootjes trekken" }),
+    })
+  ).toContainText("En je kiest wie elkaar niet trekken, zoals partners.")
 
   await expect(
     page.getByRole("heading", { name: "Voor elke gelegenheid" })
