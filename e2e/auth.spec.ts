@@ -56,7 +56,8 @@ test("login ignores callback urls pointing to other sites", async ({
 test("login with e-mail sends a magic link that signs a new user in", async ({
   page,
 }) => {
-  const email = `magic-${Date.now()}@e2e.test`
+  const start = new Date()
+  const email = `magic-${start.getTime()}@e2e.test`
 
   await page.goto("/login")
   await page.getByRole("button", { name: "Inloggen met e-mail" }).click()
@@ -115,6 +116,7 @@ test("login with e-mail sends a magic link that signs a new user in", async ({
   const user = await prisma.user.findUniqueOrThrow({ where: { email } })
   expect(user.firstName).toBe("Magda")
   expect(user.emailVerified).not.toBeNull()
+  expect(user.createdAt!.getTime()).toBeGreaterThanOrEqual(start.getTime())
 })
 
 test("the login link only holds the page to come back to", async ({ page }) => {

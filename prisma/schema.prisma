@@ -47,6 +47,9 @@ model User {
   emailVerified DateTime?
   image         String?
   lastSeenAt    DateTime?
+  // When someone signed up. Filled in by NextAuth's createUser event, and
+  // from the timestamp in the id for users from before this column.
+  createdAt     DateTime?
   isAdmin       Boolean           @default(false)
   accounts      Account[]
   sessions      Session[]

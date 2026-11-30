@@ -42,6 +42,14 @@ export const authOptions: AuthOptions = {
     },
   },
   events: {
+    // The adapter creates users with only what the provider gives, so add
+    // when they signed up for the admin to sort on.
+    createUser: async ({ user }) => {
+      await prisma.user.update({
+        data: { createdAt: new Date() },
+        where: { id: user.id },
+      })
+    },
     // Fills in the first name from Google for someone who signed up by
     // e-mail. This runs before the session cookie is set, so it writes
     // directly instead of through the server action, which needs a session.
